@@ -67,7 +67,10 @@ def main(max_age_hours=20):
     tmp = OUT.with_name("." + OUT.name + ".tmp")
     tmp.write_text(json.dumps({"fetched": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "tier": tier, "models": rows}, separators=(",", ":"), ensure_ascii=False), encoding="utf8")
     tmp.replace(OUT)
-    log(f"AA API ({tier} tier): {len(rows)} models; requests left today: {remaining}")
+    with_perf = sum(1 for r in rows if any(isinstance(v, (int, float)) for v in (r.get("performance_v3") or {}).values()))
+    log(f"AA API ({tier} tier): {len(rows)} models, {with_perf} with performance_v3 data; requests left today: {remaining}")
+    if not with_perf:  # speed/latency then come from AA's pages and the last known values (never deleted)
+        log("AA API WARNING: no performance_v3 values in the response; check https://artificialanalysis.ai/data-api for renamed fields")
 
 
 if __name__ == "__main__":

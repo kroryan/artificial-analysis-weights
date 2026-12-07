@@ -27,6 +27,16 @@ def _find(o, key, depth=0):
     return None
 
 
+def _perf(v3, old, field):
+    """A performance value: performance_v3 first (mean_*, or median_* should AA rename it), then the pre-2026-12-10 block."""
+    for block in (v3, old):
+        for pre in ("mean_", "median_", ""):
+            v = block.get(pre + field)
+            if isinstance(v, (int, float)) and v > 0:
+                return v
+    return None
+
+
 def overlay(detail, extra, log):
     """detail: model id -> family-page-like dict (mutated). extra: index pages dict (cyber/safety/decision...; mutated)."""
     n_browser = n_api = 0
@@ -72,9 +82,9 @@ def overlay(detail, extra, log):
                 "intelligenceIndex": ev.get("artificial_analysis_intelligence_index"),
                 "price1mInputTokens": pr.get("price_1m_input_tokens"), "price1mOutputTokens": pr.get("price_1m_output_tokens"),
                 "cacheHitPrice": pr.get("price_1m_cache_hit_tokens"),
-                "outputSpeed": perf.get("mean_output_tokens_per_second") or old.get("median_output_tokens_per_second"),
-                "timeToFirstToken": perf.get("mean_time_to_first_token_seconds") or old.get("median_time_to_first_token_seconds"),
-                "timeToFirstAnswerToken": perf.get("mean_time_to_first_answer_token_seconds") or old.get("median_time_to_first_answer_token_seconds"),
+                "outputSpeed": _perf(perf, old, "output_tokens_per_second"),
+                "timeToFirstToken": _perf(perf, old, "time_to_first_token_seconds"),
+                "timeToFirstAnswerToken": _perf(perf, old, "time_to_first_answer_token_seconds"),
             }
             for k, v in fill.items():
                 if v is not None and d.get(k) is None:
